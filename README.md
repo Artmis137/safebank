@@ -170,9 +170,17 @@ Le 15/12, le projet doit tourner de bout en bout.
 ### Service comptes
 
 ```bash
+# Service 1 : Account service
+
 cd services/account-service
 uv sync
 uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# Service 2 : Fraud service
+
+cd services/fraud-service
+uv sync
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8001
 ```
 
 Le service expose alors :
