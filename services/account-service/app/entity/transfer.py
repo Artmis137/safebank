@@ -9,8 +9,8 @@ from uuid import UUID, uuid4
 
 class TransferStatus(StrEnum):
     ACCEPTED = "ACCEPTED"  # exécuté : l'argent a bougé
-    PENDING_REVIEW = "PENDING_REVIEW"  # Sprint 2 : fraud-service répond REVIEW, rien n'est débité
-    REJECTED = "REJECTED"  # Sprint 2 : fraud-service répond BLOCK, rien n'est débité
+    PENDING_REVIEW = "PENDING_REVIEW"  # fraud-service répond REVIEW, rien n'est débité
+    REJECTED = "REJECTED"  # fraud-service répond BLOCK, rien n'est débité
 
 
 @dataclass
@@ -19,5 +19,6 @@ class Transfer:
     to_account_id: UUID
     amount: Decimal
     status: TransferStatus
+    fraud_score: int | None = None
     id: UUID = field(default_factory=uuid4)
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))

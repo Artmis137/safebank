@@ -7,7 +7,7 @@ qu'une exception métier devient un 404 ou un 422.
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
-from app.exceptions import AccountNotFoundError, BusinessRuleError
+from app.exceptions import AccountNotFoundError, BusinessRuleError, FraudServiceUnavailableError
 
 
 def register_error_handlers(app: FastAPI) -> None:
@@ -19,4 +19,10 @@ def register_error_handlers(app: FastAPI) -> None:
     async def business_rule(_: Request, exc: BusinessRuleError) -> JSONResponse:
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content={"detail": str(exc)}
+        )
+
+    @app.exception_handler(FraudServiceUnavailableError)
+    async def fraud_unavailable(_: Request, exc: FraudServiceUnavailableError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content={"detail": str(exc)}
         )

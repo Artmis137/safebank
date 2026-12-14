@@ -2,13 +2,16 @@
 
 Une seule instance de chaque repository vit tant que le processus tourne : un
 redémarrage du pod efface les données, d'où PostgreSQL au Sprint 3.
-Les tests remplacent les fonctions get_*_repository par des repositories neufs.
+Les tests remplacent get_*_repository par des repositories neufs
+et get_fraud_client par un faux client (pas besoin de lancer fraud-service).
 """
 
 from typing import Annotated
 
 from fastapi import Depends
 
+from app.client.fraud_client import FraudClient, RestFraudClient
+from app.config import get_settings
 from app.repository.account_repository import InMemoryAccountRepository
 from app.repository.transfer_repository import InMemoryTransferRepository
 from app.service.account_service import AccountService
@@ -34,8 +37,18 @@ def get_account_service(accounts: AccountRepoDep) -> AccountService:
     return AccountService(accounts)
 
 
-def get_transfer_service(accounts: AccountRepoDep, transfers: TransferRepoDep) -> TransferService:
-    return TransferService(accounts, transfers)
+def get_fraud_client() -> FraudClient:
+    settings = get_settings()
+    return RestFraudClient(settings.fraud_service_url, settings.fraud_timeout_seconds)
+
+
+FraudClientDep = Annotated[FraudClient, Depends(get_fraud_client)]
+
+
+def get_transfer_service(
+    accounts: AccountRepoDep, transfers: TransferRepoDep, fraud: FraudClientDep
+) -> TransferService:
+    return TransferService(accounts, transfers, fraud)
 
 
 AccountServiceDep = Annotated[AccountService, Depends(get_account_service)]
