@@ -29,4 +29,5 @@ class TransferResponse(BaseModel):
     to_account_id: UUID
     amount: Decimal
     status: TransferStatus
+    fraud_score: int | None
     created_at: datetime

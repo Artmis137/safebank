@@ -2,6 +2,8 @@
 
 from uuid import uuid4
 
+from app.client.fraud_client import FraudDecision
+
 
 def open_account(client, owner, balance):
     return client.post("/accounts", json={"owner": owner, "initial_balance": balance}).json()
@@ -83,3 +85,28 @@ def test_history(client):
 
 def test_history_unknown_account_404(client):
     assert client.get(f"/accounts/{uuid4()}/transfers").status_code == 404
+
+
+def test_block_returns_201_rejected_and_keeps_balance(client, fraud):
+    fraud.decision = FraudDecision.BLOCK
+    alice = open_account(client, "Alice", "100")
+    bob = open_account(client, "Bob", "0")
+    response = client.post(
+        "/transfers",
+        json={"from_account_id": alice["id"], "to_account_id": bob["id"], "amount": "10"},
+    )
+    assert response.status_code == 201
+    assert response.json()["status"] == "REJECTED"
+    assert client.get(f"/accounts/{alice['id']}").json()["balance"] == "100"
+
+
+def test_fraud_unavailable_503(client, fraud):
+    fraud.available = False
+    alice = open_account(client, "Alice", "100")
+    bob = open_account(client, "Bob", "0")
+    response = client.post(
+        "/transfers",
+        json={"from_account_id": alice["id"], "to_account_id": bob["id"], "amount": "10"},
+    )
+    assert response.status_code == 503
+    assert client.get(f"/accounts/{alice['id']}").json()["balance"] == "100"

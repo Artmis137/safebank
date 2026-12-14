@@ -1,52 +1,30 @@
 # fraud-service
 
-Service SafeBank dédié à la détection et à l'analyse des risques de fraude.
+Microservice SafeBank qui calcule un score de risque pour chaque virement.
+Il n'est jamais exposé à l'extérieur du cluster : seul `account-service` l'appelle.
 
-## Rôle attendu
+## Version actuelle : 0.1.0 (service minimal)
 
-Le service `fraud-service` doit traiter les événements liés aux opérations bancaires afin de :
+`POST /score` respecte déjà le contrat d'API, mais renvoie toujours `ALLOW` avec un score de 0.
+Les règles anti-fraude v1 remplaceront `ScoreService.score()` sans changer le contrat.
 
-- détecter des comportements suspects,
-- attribuer un niveau de risque,
-- fournir un verdict sur la validité d'une transaction,
-- interagir avec `account-service` via un contrat défini dans `proto/`.
+## API
 
-## Architecture prévue
+- `GET /health` → `{"status": "ok"}`
+- `POST /score`
 
-```text
-fraud-service/
-├── README.md
-├── app/
-├── tests/
-├── pyproject.toml
-└── Dockerfile (à prévoir)
+```json
+{"amount": "150.00", "balance": "1000.00", "recent_transfers": 0, "known_beneficiary": false}
+```
+→
+```json
+{"score": 0, "decision": "ALLOW", "reasons": ["hello from fraud-service : règles v1 à venir"]}
 ```
 
-## État actuel
+## Lancer en local
 
-Le dossier est vide. Il constitue une base vide pour le prochain service métier de SafeBank.
-
-## Intégration prévue
-
-Le service sera probablement connecté à :
-
-- `account-service` pour récupérer les informations sur les comptes et les transactions,
-- `proto/fraude.proto` pour définir le contrat gRPC,
-- Kubernetes pour un déploiement séparé et un scaling propre.
-
-## Contrat à définir
-
-Le fichier `proto/fraude.proto` doit décrire :
-
-- une requête de contrôle de fraude,
-- une réponse avec score ou niveau de risque,
-- les méthodes RPC exposées par le service.
-
-## Prochaine étape
-
-Implémenter le service avec :
-
-1. un point d'entrée API ou gRPC,
-2. un modèle de calcul de risque,
-3. une couche de validation et d'intégration,
-4. la configuration Kubernetes associée.
+```bash
+uv sync
+uv run uvicorn app.main:app --reload --port 8001
+uv run pytest -v
+```

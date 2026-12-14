@@ -12,7 +12,11 @@ router = APIRouter(tags=["transfers"])
 
 @router.post("/transfers", response_model=TransferResponse, status_code=status.HTTP_201_CREATED)
 def create_transfer(data: TransferCreate, service: TransferServiceDep) -> TransferResponse:
-    """Effectue un virement. 404 si un compte n'existe pas, 422 si une règle est violée."""
+    """Effectue un virement après contrôle anti-fraude.
+
+    201 avec le statut ACCEPTED, PENDING_REVIEW ou REJECTED ; 404 si un compte n'existe pas ;
+    422 si une règle est violée ; 503 si fraud-service est indisponible.
+    """
     transfer = service.transfer(data.from_account_id, data.to_account_id, data.amount)
     return TransferResponse.model_validate(transfer)
 

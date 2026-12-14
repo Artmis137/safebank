@@ -43,3 +43,10 @@ class InsufficientFundsError(BusinessRuleError):
 
     def __init__(self, balance: Decimal, amount: Decimal) -> None:
         super().__init__(f"Solde insuffisant : {balance} disponible, {amount} demandé")
+
+
+class FraudServiceUnavailableError(DomainError):
+    """Règle 6 : fraud-service ne répond pas, aucun argent ne bouge (503)."""
+
+    def __init__(self) -> None:
+        super().__init__("Service anti-fraude indisponible, virement non effectué")
