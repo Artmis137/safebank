@@ -49,7 +49,7 @@ Statuts : ✅ Fait · 🔄 En cours · ⬜ À faire · 🔴 En retard
 | Sprint | Période | Fait | État |
 | --- | --- | --- | --- |
 | Sprint 0 · Mise en place | 14/10 → 20/10 | 3 / 6 | 🔴 En retard |
-| Sprint 1 · Service complet dans K8s (10/20) | 21/10 → 03/11 | 3 / 9 | 🔴 En retard |
+| Sprint 1 · Service complet dans K8s (10/20) | 21/10 → 03/11 | 7 / 9 | 🔴 En retard |
 | Sprint 2 · Gateway + fraud-service (12-14/20) | 04/11 → 17/11 | 0 / 6 | ⬜ À faire |
 | Sprint 3 · Base de données (16/20) | 18/11 → 29/11 | 0 / 6 | ⬜ À faire |
 | Sprint 4 · gRPC + sécurité (18/20) | 30/11 → 08/12 | 0 / 7 | ⬜ À faire |
@@ -94,10 +94,10 @@ Livrable : captures de `kubectl get pods,svc`, de Docker Hub et d'un appel à l'
 
 | # | Tâche | Qui | Statut |
 | --- | --- | --- | --- |
-| 1.1 | Entité `Transfer` + `TransferStatus` (`ACCEPTED`, `PENDING_REVIEW`, `REJECTED`) | M | 🔴 |
-| 1.2 | `TransferService` : règles 1 à 4 (comptes existants, montant > 0, comptes différents, solde suffisant) | M | 🔴 |
-| 1.3 | Routes `POST /transfers` et `GET /accounts/{id}/transfers` ; exceptions métier → codes HTTP | M | 🔴 |
-| 1.4 | Tests unitaires de la couche service + tests API | M | 🔴 |
+| 1.1 | Entité `Transfer` + `TransferStatus` (`ACCEPTED`, `PENDING_REVIEW`, `REJECTED`) | M | ✅ |
+| 1.2 | `TransferService` : règles 1 à 4 (comptes existants, montant > 0, comptes différents, solde suffisant) | M | ✅ |
+| 1.3 | Routes `POST /transfers` et `GET /accounts/{id}/transfers` ; exceptions métier → codes HTTP | M | ✅ |
+| 1.4 | Tests unitaires de la couche service + tests API | M | ✅ |
 | 1.5 | `Dockerfile` + `.dockerignore` de `account-service` (non root, uv) | M | ✅ |
 | 1.6 | Publier l'image `mnimaga02426/safebank-account-service:0.1.0` sur Docker Hub | M | ✅ |
 | 1.7 | `k8s/account-service/deployment.yaml` (probes sur `/health`) et `k8s/account-service/service.yaml` ; test sur minikube | M | ✅ |

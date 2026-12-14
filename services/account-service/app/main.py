@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.web import accounts
+from app.web import accounts, transfers
 from app.web.errors import register_error_handlers
 
 app = FastAPI(
@@ -10,6 +10,7 @@ app = FastAPI(
 )
 
 app.include_router(accounts.router)
+app.include_router(transfers.router)
 register_error_handlers(app)
 
 
