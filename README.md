@@ -167,6 +167,22 @@ Le 15/12, le projet doit tourner de bout en bout.
 
 ## Démarrage rapide
 
+### Prérequis (Linux)
+
+Outils nécessaires en local : **Docker**, **Minikube**, **kubectl**, **uv** et **istioctl**.
+
+#### Installer `istioctl` (Linux)
+
+```bash
+cd /tmp
+curl -L https://istio.io/downloadIstio | sh -
+cp istio-*/bin/istioctl ~/.local/bin/
+chmod +x ~/.local/bin/istioctl
+istioctl version --remote=false
+```
+
+*(Vérifier que `~/.local/bin` est bien dans votre `PATH`.)*
+
 ### Service comptes
 
 ```bash
@@ -189,3 +205,38 @@ Le service expose alors :
 - `POST /accounts`
 - `GET /accounts`
 - `GET /accounts/{account_id}`
+
+### Kubernetes & Service Mesh (Istio sur Minikube)
+
+```bash
+# 1. Démarrer Minikube avec suffisamment de RAM pour Istio
+minikube start --cpus=2 --memory=5000 --driver=docker
+
+# 2. Installer Istio dans le cluster (profil demo = IngressGateway inclus)
+istioctl install --set profile=demo -y
+
+# 3. Déployer le namespace, les services et la Gateway Istio
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/account-service/
+kubectl apply -f k8s/gateway/istio-gateway.yaml
+
+# 4. (Si le pod existait déjà avant istio-injection) redémarrer pour injecter le sidecar (2/2)
+kubectl -n safebank rollout restart deployment account-service
+
+# 5. Vérifier l'état des ressources et la configuration Istio
+kubectl -n safebank get pods,svc,gateway,virtualservice
+istioctl analyze -n safebank
+```
+
+Pour exposer et tester l'API via la Gateway Istio en local :
+
+```bash
+# Terminal 1 : port-forward sur la gateway Istio
+kubectl -n istio-system port-forward deployment/istio-ingressgateway 31380:8080
+
+# Terminal 2 : tester l'API via la gateway
+curl http://localhost:31380/health
+curl http://localhost:31380/accounts
+```
+
+Documentation interactive disponible sur `http://localhost:31380/docs`.
