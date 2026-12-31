@@ -4,7 +4,7 @@ FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 # Création d'un utilisateur non-root pour la sécurité
-RUN useradd -m -u 1000 safebank && \ 
+RUN useradd -m -u 1000 safebank && \
     mkdir -p   /app && \
     chown -R safebank:safebank /app
 
