@@ -2,8 +2,10 @@
 
 from uuid import UUID
 
+import redis
 from fastapi import APIRouter, status
 
+from app.config import get_settings
 from app.dto.transfer import TransferCreate, TransferResponse
 from app.web.dependencies import TransferServiceDep
 
@@ -18,6 +20,11 @@ def create_transfer(data: TransferCreate, service: TransferServiceDep) -> Transf
     422 si une règle est violée ; 503 si fraud-service est indisponible.
     """
     transfer = service.transfer(data.from_account_id, data.to_account_id, data.amount)
+    try:
+        client = redis.Redis.from_url(get_settings().redis_url, socket_connect_timeout=0.5)
+        client.rpush("events", "transfer ok")
+    except redis.RedisError:
+        pass
     return TransferResponse.model_validate(transfer)
 
 
