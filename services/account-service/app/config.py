@@ -14,6 +14,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     fraud_service_url: str = "http://localhost:8001"
     fraud_timeout_seconds: float = 2.0
+    redis_url: str = "redis://localhost:6379/0"
 
 
 @lru_cache
