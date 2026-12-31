@@ -15,6 +15,7 @@ spec:
       labels:
         app: fraud-service
     spec:
+      serviceAccountName: fraud-service-sa
       containers:
       - name: fraud-service
         image: billalel/safebank-fraud-service:0.1.0

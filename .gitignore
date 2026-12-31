@@ -6,3 +6,5 @@ __pycache__/
 build/
 dist/
 scripts/
+
+k8s/postgres/secret.yaml
