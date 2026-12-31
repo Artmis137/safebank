@@ -1,9 +1,8 @@
 """Injection de dépendances FastAPI (l'équivalent de @Autowired en Spring).
 
-Une seule instance de chaque repository vit tant que le processus tourne : un
-redémarrage du pod efface les données, d'où PostgreSQL au Sprint 3.
-Les tests remplacent get_*_repository par des repositories neufs
-et get_fraud_client par un faux client (pas besoin de lancer fraud-service).
+En local (DATABASE_URL vide), on garde InMemoryAccountRepository : tous les tests
+pytest tournent sans PostgreSQL. Dans Kubernetes, DATABASE_URL active automatiquement
+PostgresAccountRepository (persistance sur PVC).
 """
 
 from typing import Annotated
@@ -13,15 +12,24 @@ from fastapi import Depends
 from app.client.fraud_client import FraudClient, RestFraudClient
 from app.config import get_settings
 from app.repository.account_repository import InMemoryAccountRepository
+from app.repository.postgres_account_repository import PostgresAccountRepository
 from app.repository.transfer_repository import InMemoryTransferRepository
 from app.service.account_service import AccountService
 from app.service.transfer_service import TransferService
 
-_account_repository = InMemoryAccountRepository()
+AccountRepository = InMemoryAccountRepository | PostgresAccountRepository
+
+_account_repository: AccountRepository | None = None
 _transfer_repository = InMemoryTransferRepository()
 
 
-def get_account_repository() -> InMemoryAccountRepository:
+def get_account_repository() -> AccountRepository:
+    global _account_repository
+    if _account_repository is None:
+        dsn = get_settings().database_url
+        _account_repository = (
+            PostgresAccountRepository(dsn) if dsn else InMemoryAccountRepository()
+        )
     return _account_repository
 
 
@@ -29,7 +37,7 @@ def get_transfer_repository() -> InMemoryTransferRepository:
     return _transfer_repository
 
 
-AccountRepoDep = Annotated[InMemoryAccountRepository, Depends(get_account_repository)]
+AccountRepoDep = Annotated[AccountRepository, Depends(get_account_repository)]
 TransferRepoDep = Annotated[InMemoryTransferRepository, Depends(get_transfer_repository)]
 
 

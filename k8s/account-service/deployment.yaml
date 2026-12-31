@@ -17,13 +17,18 @@ spec:
     spec:
       containers:
       - name: account-service
-        image: billalel/safebank-account-service:0.2.0
+        image: billalel/safebank-account-service:0.3.0
         imagePullPolicy: Always
         ports:
         - containerPort: 8000
         env:
         - name: FRAUD_SERVICE_URL
           value: "http://fraud-service.safebank.svc.cluster.local:8001"
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: DATABASE_URL
         resources:
           limits:
             cpu: "500m"
