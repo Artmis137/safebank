@@ -22,9 +22,10 @@ spec:
         imagePullPolicy: Always
         ports:
         - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: account-service-config
         env:
-        - name: FRAUD_SERVICE_URL
-          value: "http://fraud-service.safebank.svc.cluster.local:8001"
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
