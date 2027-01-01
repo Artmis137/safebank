@@ -3,10 +3,16 @@
 Microservice SafeBank qui calcule un score de risque pour chaque virement.
 Il n'est jamais exposé à l'extérieur du cluster : seul `account-service` l'appelle.
 
-## Version actuelle : 0.1.0 (service minimal)
+## Règles anti-fraude v1 (version 0.2.0)
 
-`POST /score` respecte déjà le contrat d'API, mais renvoie toujours `ALLOW` avec un score de 0.
-Les règles anti-fraude v1 remplaceront `ScoreService.score()` sans changer le contrat.
+| Règle | Points |
+|---|---|
+| Montant > 1000 € | +40 |
+| Montant > 80 % du solde | +20 |
+| Plus de 3 virements émis en 10 minutes | +30 |
+| Premier virement vers ce bénéficiaire | +20 |
+
+Le score est plafonné à 100 : 0-39 `ALLOW`, 40-69 `REVIEW`, 70-100 `BLOCK`.
 
 ## API
 
@@ -18,7 +24,7 @@ Les règles anti-fraude v1 remplaceront `ScoreService.score()` sans changer le c
 ```
 →
 ```json
-{"score": 0, "decision": "ALLOW", "reasons": ["hello from fraud-service : règles v1 à venir"]}
+{"score": 20, "decision": "ALLOW", "reasons": ["premier virement vers ce bénéficiaire (+20)"]}
 ```
 
 ## Lancer en local
