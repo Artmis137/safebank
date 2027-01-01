@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID
 
+from app.client.event_client import EventClient
 from app.client.fraud_client import FraudClient, FraudDecision
 from app.entity.account import Account
 from app.entity.transfer import Transfer, TransferStatus
@@ -14,6 +15,8 @@ from app.exceptions import (
     SameAccountTransferError,
 )
 from app.repository.account_repository import InMemoryAccountRepository
+from app.repository.postgres_account_repository import PostgresAccountRepository
+from app.repository.postgres_transfer_repository import PostgresTransferRepository
 from app.repository.transfer_repository import InMemoryTransferRepository
 
 RECENT_WINDOW = timedelta(minutes=10)
@@ -29,13 +32,15 @@ STATUS_BY_DECISION = {
 class TransferService:
     def __init__(
         self,
-        account_repository: InMemoryAccountRepository,
-        transfer_repository: InMemoryTransferRepository,
+        account_repository: InMemoryAccountRepository | PostgresAccountRepository,
+        transfer_repository: InMemoryTransferRepository | PostgresTransferRepository,
         fraud_client: FraudClient,
+        event_client: EventClient,
     ) -> None:
         self._accounts = account_repository
         self._transfers = transfer_repository
         self._fraud = fraud_client
+        self._events = event_client
 
     def transfer(self, from_id: UUID, to_id: UUID, amount: Decimal) -> Transfer:
         # Règle 1 : les deux comptes existent
@@ -65,25 +70,23 @@ class TransferService:
             ),
             known_beneficiary=self._transfers.has_accepted_transfer(from_id, to_id),
         )
-        status = STATUS_BY_DECISION[result.decision]
-
-        # Seul un virement ACCEPTED débite et crédite. REVIEW et BLOCK sont
-        # enregistrés (historique, comptage des virements récents) sans bouger l'argent.
-        if status == TransferStatus.ACCEPTED:
-            source.balance -= amount
-            target.balance += amount
-            self._accounts.save(source)
-            self._accounts.save(target)
-
-        return self._transfers.save(
-            Transfer(
-                from_account_id=from_id,
-                to_account_id=to_id,
-                amount=amount,
-                status=status,
-                fraud_score=result.score,
-            )
+        transfer = Transfer(
+            from_account_id=from_id,
+            to_account_id=to_id,
+            amount=amount,
+            status=STATUS_BY_DECISION[result.decision],
+            fraud_score=result.score,
         )
+
+        # Seul un virement ACCEPTED bouge l'argent, en une seule opération « tout ou rien ».
+        # REVIEW et BLOCK sont seulement enregistrés (historique, virements récents).
+        if transfer.status == TransferStatus.ACCEPTED:
+            self._transfers.execute(transfer, source, target)
+        else:
+            self._transfers.save(transfer)
+
+        self._events.transfer_processed(transfer)
+        return transfer
 
     def history(self, account_id: UUID) -> list[Transfer]:
         self._get_account(account_id)  # 404 si le compte n'existe pas

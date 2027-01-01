@@ -1,8 +1,9 @@
-"""Faux client anti-fraude pour les tests : on choisit la décision renvoyée."""
+"""Faux clients pour les tests : ni fraud-service ni Redis à lancer."""
 
 from decimal import Decimal
 
 from app.client.fraud_client import FraudDecision, FraudResult
+from app.entity.transfer import Transfer
 from app.exceptions import FraudServiceUnavailableError
 
 
@@ -27,3 +28,11 @@ class FakeFraudClient:
             }
         )
         return FraudResult(score=self.score_value, decision=self.decision, reasons=[])
+
+
+class FakeEventClient:
+    def __init__(self) -> None:
+        self.sent: list[Transfer] = []
+
+    def transfer_processed(self, transfer: Transfer) -> None:
+        self.sent.append(transfer)

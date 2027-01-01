@@ -18,7 +18,7 @@ from app.repository.account_repository import InMemoryAccountRepository
 from app.repository.transfer_repository import InMemoryTransferRepository
 from app.service.account_service import AccountService
 from app.service.transfer_service import TransferService
-from tests.fakes import FakeFraudClient
+from tests.fakes import FakeEventClient, FakeFraudClient
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ def setup():
     alice = account_service.open_account("Alice", Decimal("100.00"))
     bob = account_service.open_account("Bob", Decimal("20.00"))
     fraud = FakeFraudClient()
-    service = TransferService(accounts, InMemoryTransferRepository(), fraud)
+    service = TransferService(accounts, InMemoryTransferRepository(), fraud, FakeEventClient())
     return service, alice, bob, fraud
 
 
@@ -132,3 +132,15 @@ def test_rules_1_to_4_checked_before_calling_fraud(setup):
     with pytest.raises(InsufficientFundsError):
         service.transfer(bob.id, alice.id, Decimal("999"))
     assert fraud.calls == []
+
+
+def test_event_carries_the_real_status():
+    accounts = InMemoryAccountRepository()
+    alice = AccountService(accounts).open_account("Alice", Decimal("100"))
+    bob = AccountService(accounts).open_account("Bob", Decimal("0"))
+    events = FakeEventClient()
+    service = TransferService(
+        accounts, InMemoryTransferRepository(), FakeFraudClient(FraudDecision.BLOCK, 90), events
+    )
+    service.transfer(alice.id, bob.id, Decimal("10"))
+    assert [t.status for t in events.sent] == [TransferStatus.REJECTED]
