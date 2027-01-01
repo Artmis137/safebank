@@ -8,3 +8,4 @@ dist/
 scripts/
 
 k8s/postgres/secret.yaml
+istio-*/
