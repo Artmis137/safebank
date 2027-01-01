@@ -5,7 +5,7 @@ from app.web import score
 app = FastAPI(
     title="SafeBank - Fraud Service",
     description="Score de risque des virements (Cloud Native, M1 MLSD).",
-    version="0.1.0",
+    version="0.2.0",
 )
 
 app.include_router(score.router)
