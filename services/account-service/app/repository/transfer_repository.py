@@ -1,8 +1,9 @@
-"""Accès aux données des virements (en mémoire, PostgreSQL au Sprint 3)."""
+"""Virements en mémoire (local et tests). Dans le cluster : PostgresTransferRepository."""
 
 from datetime import datetime
 from uuid import UUID
 
+from app.entity.account import Account
 from app.entity.transfer import Transfer, TransferStatus
 
 
@@ -13,6 +14,12 @@ class InMemoryTransferRepository:
     def save(self, transfer: Transfer) -> Transfer:
         self._transfers.append(transfer)
         return transfer
+
+    def execute(self, transfer: Transfer, source: Account, target: Account) -> Transfer:
+        """Débite, crédite et enregistre le virement."""
+        source.balance -= transfer.amount
+        target.balance += transfer.amount
+        return self.save(transfer)
 
     def list_for_account(self, account_id: UUID) -> list[Transfer]:
         """Virements émis ou reçus par le compte, du plus récent au plus ancien."""

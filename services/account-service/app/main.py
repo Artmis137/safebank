@@ -6,7 +6,7 @@ from app.web.errors import register_error_handlers
 app = FastAPI(
     title="SafeBank - Account Service",
     description="Microservice de gestion des comptes et des virements (Cloud Native, M1 MLSD).",
-    version="0.1.0",
+    version="0.4.0",
 )
 
 app.include_router(accounts.router)
